@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя Геолокация</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: #333;
+    }
+    button {
+      background: #0078ff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #005fd4;
+    }
+    #output {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: center;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <h1>📍 Определение геолокации</h1>
+  <button onclick="getLocation()">Показать моё местоположение</button>
+  <div id="output">Нажми кнопку, чтобы получить координаты</div>
+
+  <script>
+    function getLocation() {
+      const output = document.getElementById("output");
+
+      if (!("geolocation" in navigator)) {
+        output.textContent = "❌ Геолокация не поддерживается вашим браузером.";
+        return;
+      }
+
+      output.textContent = "⏳ Определяем местоположение...";
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lon = position.coords.longitude.toFixed(6);
+          const acc = position.coords.accuracy;
+
+          output.textContent = `✅ Ваши координаты:\nШирота: ${lat}\nДолгота: ${lon}\nТочность: ±${acc} м`;
+        },
+        (error) => {
+          switch (error.code) {
+            case error.PERMISSION_DENIED:
+              output.textContent = "🚫 Доступ к геолокации запрещён.";
+              break;
+            case error.POSITION_UNAVAILABLE:
+              output.textContent = "⚠️ Информация о местоположении недоступна.";
+              break;
+            case error.TIMEOUT:
+              output.textContent = "⏱ Превышено время ожидания.";
+              break;
+            default:
+              output.textContent = "❌ Неизвестная ошибка при получении геолокации.";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+  </script>
+</body>
+</html>
